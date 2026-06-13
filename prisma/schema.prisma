@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // ou postgresql
+  url      = env("DATABASE_URL")
+}
+
+enum StatusDrone {
+  FABRICADO
+  DISTRIBUIDO
+}
+
+enum ModeloDrone {
+  COLIBRI_LITE
+  COLIBRI_PRO
+}
+
+model Drone {
+  id                     Int          @id @default(autoincrement())
+
+  numeroSerieDrone       String       @unique
+  numeroSerieControladora String      @unique
+  numeroSerieBateria     String       @unique
+  numeroSerieRadio       String       @unique
+
+  modelo                 ModeloDrone
+  cor                    String
+
+  status                 StatusDrone  @default(FABRICADO)
+
+  destino                String?
+
+  dataFabricacao         DateTime     @default(now())
+  dataDistribuicao       DateTime?
+
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+}
