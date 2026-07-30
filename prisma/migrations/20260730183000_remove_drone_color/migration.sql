@@ -1,0 +1,1 @@
+ALTER TABLE `Drone` DROP COLUMN `cor`;

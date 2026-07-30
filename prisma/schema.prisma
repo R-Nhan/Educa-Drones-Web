@@ -12,29 +12,79 @@ enum StatusDrone {
   DISTRIBUIDO
 }
 
-enum ModeloDrone {
-  COLIBRI_LITE
-  COLIBRI_PRO
+model ModeloDrone {
+  id        Int      @id @default(autoincrement())
+  codigo    String   @unique
+  nome      String
+  fotoUrl   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  drones    Drone[]
+}
+
+model Controladora {
+  id           Int      @id @default(autoincrement())
+  marca        String
+  modelo       String
+  numeroSerie  String   @unique
+  fotoUrl      String
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  drones       Drone[]
+}
+
+model Bateria {
+  id             Int      @id @default(autoincrement())
+  nome           String
+  numeroCelulas  Int
+  fotoUrl        String
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  drones         Drone[]
+}
+
+model Motor {
+  id        Int      @id @default(autoincrement())
+  modelo    String
+  kv        Int
+  fotoUrl   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  drones    Drone[]
 }
 
 model Drone {
-  id                     Int          @id @default(autoincrement())
+  id                Int      @id @default(autoincrement())
 
-  numeroSerieDrone       String       @unique
-  numeroSerieControladora String      @unique
-  numeroSerieBateria     String       @unique
-  numeroSerieRadio       String       @unique
+  numeroSerieDrone  String   @unique
 
-  modelo                 ModeloDrone
-  cor                    String
+  modeloId          Int
+  modelo            ModeloDrone @relation(fields: [modeloId], references: [id])
 
-  status                 StatusDrone  @default(FABRICADO)
+  controladoraId    Int
+  controladora      Controladora @relation(fields: [controladoraId], references: [id])
 
-  destino                String?
+  bateriaId         Int
+  bateria           Bateria @relation(fields: [bateriaId], references: [id])
 
-  dataFabricacao         DateTime     @default(now())
-  dataDistribuicao       DateTime?
+  motorId           Int
+  motor             Motor @relation(fields: [motorId], references: [id])
 
-  createdAt              DateTime     @default(now())
-  updatedAt              DateTime     @updatedAt
+  status            StatusDrone @default(FABRICADO)
+
+  destino           String?
+
+  dataFabricacao    DateTime @default(now())
+  dataDistribuicao  DateTime?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }

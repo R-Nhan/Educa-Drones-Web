@@ -18,6 +18,12 @@ export async function GET(request: Request) {
       where: {
         numeroSerieDrone: serie,
       },
+      include: {
+        modelo: true,
+        controladora: true,
+        bateria: true,
+        motor: true,
+      },
     });
 
     if (!drone) {
@@ -31,8 +37,14 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error(error);
 
+    const message = error instanceof Error ? error.message : "Erro desconhecido";
+
     return NextResponse.json(
-      { erro: "Erro ao consultar drone" },
+      {
+        erro: process.env.NODE_ENV === "production"
+          ? "Erro ao consultar drone"
+          : `Erro ao consultar drone: ${message}`,
+      },
       { status: 500 }
     );
   }
@@ -40,12 +52,35 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { modelo, cor } = await request.json();
+    const { modeloId, controladoraId, bateriaId, motorId } = await request.json();
 
-    if (!modelo || !cor) {
+    if (!modeloId || !controladoraId || !bateriaId || !motorId) {
       return NextResponse.json(
-        { erro: "Modelo e cor são obrigatórios" },
+        { erro: "Modelo, controladora, bateria e motor são obrigatórios" },
         { status: 400 }
+      );
+    }
+
+    const modelo = await prisma.modeloDrone.findUnique({
+      where: { id: Number(modeloId) },
+    });
+
+    const controladora = await prisma.controladora.findUnique({
+      where: { id: Number(controladoraId) },
+    });
+
+    const bateria = await prisma.bateria.findUnique({
+      where: { id: Number(bateriaId) },
+    });
+
+    const motor = await prisma.motor.findUnique({
+      where: { id: Number(motorId) },
+    });
+
+    if (!modelo || !controladora || !bateria || !motor) {
+      return NextResponse.json(
+        { erro: "Uma ou mais peças selecionadas não foram encontradas" },
+        { status: 404 }
       );
     }
 
@@ -57,21 +92,21 @@ export async function POST(request: Request) {
 
     const sequencia = (ultimoDrone?.id ?? 0) + 1;
     const numero = String(sequencia).padStart(6, "0");
-
-    const prefixo =
-      modelo === "COLIBRI_PRO"
-        ? "CP"
-        : "CL";
+    const numeroSerieDrone = `${modelo.codigo}-${bateria.numeroCelulas}C-${motor.kv}KV-${numero}`;
 
     const drone = await prisma.drone.create({
       data: {
-        modelo,
-        cor,
-
-        numeroSerieDrone: `${prefixo}-${numero}`,
-        numeroSerieControladora: `FC-${numero}`,
-        numeroSerieBateria: `BAT-${numero}`,
-        numeroSerieRadio: `TX-${numero}`,
+        modeloId: modelo.id,
+        controladoraId: controladora.id,
+        bateriaId: bateria.id,
+        motorId: motor.id,
+        numeroSerieDrone,
+      },
+      include: {
+        modelo: true,
+        controladora: true,
+        bateria: true,
+        motor: true,
       },
     });
 
@@ -81,8 +116,14 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error(error);
 
+    const message = error instanceof Error ? error.message : "Erro desconhecido";
+
     return NextResponse.json(
-      { erro: "Erro ao cadastrar drone" },
+      {
+        erro: process.env.NODE_ENV === "production"
+          ? "Erro ao cadastrar drone"
+          : `Erro ao cadastrar drone: ${message}`,
+      },
       { status: 500 }
     );
   }
