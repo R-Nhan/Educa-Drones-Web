@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import "./consultar.css";
 
@@ -59,6 +60,10 @@ export default function Consultar() {
 
   return (
     <main className="background">
+      <Link href="/" className="back-button">
+        Voltar
+      </Link>
+
       <div className="container-consulta">
         <h1 className="titulo">Digite o Número de Série</h1>
 

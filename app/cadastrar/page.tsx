@@ -230,6 +230,10 @@ export default function Cadastrar() {
 
   return (
     <main className="background">
+      <Link href="/" className="back-button">
+        Voltar
+      </Link>
+
       <div className="container-cadastro">
         <h1 className="titulo">Cadastro de Drone</h1>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import "../modelo/modelo.css";
@@ -55,12 +56,12 @@ export default function NovaControladora() {
 
   return (
     <main className="background-modelo">
+      <Link href="/cadastrar" className="back-button">
+        Voltar
+      </Link>
+
       <div className="container-modelo">
         <div className="card-modelo">
-          <p className="voltar">
-            <a href="/cadastrar">Voltar para cadastro</a>
-          </p>
-
           <h1>Adicionar controladora</h1>
 
           <div className="campo">
